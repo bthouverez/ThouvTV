@@ -1,4 +1,4 @@
-# Thouv'
+# ThouvTV
 
 Appli Android TV d'exercices de calcul pour enfants : les doubles (1 + 1 … 10 + 10)
 ou les tables de multiplication (de 0 à 10, au choix). Une partie = 10 calculs différents,
@@ -19,7 +19,7 @@ pendant la saisie) ouvre les réglages :
 
 ## Installation
 
-L'appli toute prête est dans [`apk/Thouv.apk`](apk/Thouv.apk) : pas besoin de la compiler.
+L'appli toute prête est dans [`apk/ThouvTV.apk`](apk/ThouvTV.apk) : pas besoin de la compiler.
 
 1. Mettre la TV en mode développeur : *Paramètres > Système > À propos*, cliquer 7 fois sur *Build*,
    puis activer le *débogage USB / ADB* dans les options pour les développeurs.
@@ -29,12 +29,12 @@ L'appli toute prête est dans [`apk/Thouv.apk`](apk/Thouv.apk) : pas besoin de l
 
 ```powershell
 adb connect <IP-de-la-TV>:5555        # accepter l'autorisation qui s'affiche sur la TV
-adb install -r apk/Thouv.apk
+adb install -r apk/ThouvTV.apk
 ```
 
-L'appli apparaît dans la liste des applis de la TV sous le nom **Thouv'**.
+L'appli apparaît dans la liste des applis de la TV sous le nom **ThouvTV**.
 
-Sans ordinateur, on peut aussi copier `Thouv.apk` sur une clé USB et l'ouvrir avec un
+Sans ordinateur, on peut aussi copier `ThouvTV.apk` sur une clé USB et l'ouvrir avec un
 gestionnaire de fichiers sur la TV (il faut alors autoriser l'installation d'applis inconnues
 pour ce gestionnaire). Mais `adb` reste nécessaire pour activer le gardien ci-dessous.
 

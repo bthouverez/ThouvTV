@@ -28,7 +28,13 @@ banner = Image.new("RGBA", (W, H), "white")
 l = fit(logo, 290, 300)
 banner.alpha_composite(l, (24, (H - l.height) // 2))
 d = ImageDraw.Draw(banner)
-font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 76)
-d.text((340, H // 2), "Thouv'", font=font, fill="#7B2A8C", anchor="lm")
+name = "ThouvTV"
+size = 76
+while True:  # le plus gros texte qui tient à droite du logo
+    font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", size)
+    if d.textlength(name, font=font) <= W - 340 - 20:
+        break
+    size -= 2
+d.text((330, H // 2), name, font=font, fill="#7B2A8C", anchor="lm")
 banner.convert("RGB").save(f"{root}/app/src/main/res/drawable-xhdpi/banner.png")
 print("ok", logo.size)

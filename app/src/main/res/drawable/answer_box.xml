@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Case de réponse : blanche avec bordure jaune pour bien la repérer -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="28dp" />
+    <solid android:color="#FFFFFF" />
+    <stroke android:width="6dp" android:color="#FFD93D" />
+</shape>

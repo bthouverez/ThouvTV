@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Thouv\'</string>
+    <string name="guardian_name">Gardien des Thouv\'</string>
+    <string name="guardian_description">Bloque les autres applis tant que le jeu des doubles n\'est pas réussi à 10/10.</string>
+</resources>

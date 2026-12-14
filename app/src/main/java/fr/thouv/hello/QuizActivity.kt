@@ -26,7 +26,7 @@ class QuizActivity : Activity() {
     }
 
     private val module by lazy { Settings.module(this) }
-    private val questions by lazy { module.pick(10) }
+    private val questions by lazy { module.pick(this, 10) }
     private var index = 0
     private var score = 0
     private var typed = ""      // chiffres tapés pour la question en cours

@@ -39,7 +39,7 @@ class MainActivity : Activity() {
             in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 -> keyCode - KeyEvent.KEYCODE_NUMPAD_0
             else -> return super.onKeyDown(keyCode, event)
         }
-        val code = Settings.parentCode(this)
+        val code = Settings.parentCode(this) ?: return true
         typedCode = (typedCode + digit).takeLast(code.length)
         if (typedCode == code) {
             typedCode = ""
@@ -50,6 +50,11 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // Premier lancement : les parents doivent d'abord choisir leur code
+        if (!Settings.hasParentCode(this)) {
+            startActivity(Intent(this, ConfigActivity::class.java))
+            return
+        }
         refresh()
         findViewById<Button>(R.id.start).requestFocus()
     }
@@ -74,7 +79,8 @@ class MainActivity : Activity() {
         val problems = module.problems()
         val grid = findViewById<LinearLayout>(R.id.grid)
         grid.removeAllViews()
-        for (g in module.groups) {
+        val groups = module.groups(this)
+        for (g in groups) {
             val cell = TextView(this).apply {
                 text = module.groupLabel(g)
                 textSize = 18f
@@ -85,7 +91,7 @@ class MainActivity : Activity() {
                     setColor(masteryColor(problems.filter { g in it.groups }))
                 }
             }
-            val size = ((if (module.groups.size > 10) 66 else 74) * resources.displayMetrics.density).toInt()
+            val size = ((if (groups.size > 10) 66 else 74) * resources.displayMetrics.density).toInt()
             grid.addView(cell, LinearLayout.LayoutParams(size, (size * 0.7).toInt()).apply {
                 marginStart = (5 * resources.displayMetrics.density).toInt()
                 marginEnd = marginStart

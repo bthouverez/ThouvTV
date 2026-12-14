@@ -3,14 +3,20 @@ package fr.thouv.hello
 import android.app.Activity
 import android.os.Bundle
 import android.text.format.DateFormat
+import android.view.Gravity
 import android.view.KeyEvent
+import android.view.View
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 
 /**
  * Réglages des parents (ouverts en tapant le code parent sur l'accueil) :
- * choisir l'exercice, débloquer ou rebloquer la télé, changer le code parent.
+ * choisir l'exercice et les tables, débloquer ou rebloquer la télé, changer le code parent.
+ *
+ * Au premier lancement (pas encore de code parent), l'écran s'ouvre tout seul
+ * et on ne peut pas en sortir avant d'avoir choisi un code.
  */
 class ConfigActivity : Activity() {
     private val moduleButtons by lazy {
@@ -19,11 +25,14 @@ class ConfigActivity : Activity() {
             Module.MULTIPLICATIONS to findViewById<Button>(R.id.module_multiplications),
         )
     }
+    private val tableButtons = mutableMapOf<Int, Button>()
 
     // Changement de code : null = pas en cours ; sinon les chiffres tapés,
     // et le premier code saisi quand on attend la confirmation.
     private var newCode: String? = null
     private var firstEntry: String? = null
+
+    private val setup get() = !Settings.hasParentCode(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +45,7 @@ class ConfigActivity : Activity() {
                 refresh()
             }
         }
+        buildTableButtons()
         findViewById<Button>(R.id.unlock).apply {
             zoomOnFocus()
             setOnClickListener { Lock.unlock(this@ConfigActivity); refresh() }
@@ -46,19 +56,50 @@ class ConfigActivity : Activity() {
         }
         findViewById<Button>(R.id.change_code).apply {
             zoomOnFocus()
-            setOnClickListener {
-                newCode = ""
-                firstEntry = null
-                refresh()
-            }
+            setOnClickListener { startCodeEntry() }
         }
         findViewById<Button>(R.id.back).apply {
             zoomOnFocus()
-            setOnClickListener { finish() }
+            setOnClickListener { leave() }
         }
 
+        if (setup) startCodeEntry()
         refresh()
-        moduleButtons.getValue(Settings.module(this)).requestFocus()
+        if (setup) findViewById<Button>(R.id.change_code).requestFocus()
+        else moduleButtons.getValue(Settings.module(this)).requestFocus()
+    }
+
+    /** Une case par table (× 0 … × 10) : OK coche ou décoche. Il en reste toujours au moins une. */
+    private fun buildTableButtons() {
+        val row = findViewById<LinearLayout>(R.id.tables)
+        val density = resources.displayMetrics.density
+        for (t in 0..10) {
+            val button = Button(this).apply {
+                text = "× $t"
+                textSize = 18f
+                isAllCaps = false
+                gravity = Gravity.CENTER
+                setPadding(0, 0, 0, 0)
+                setTextColor(0xFF4A2A7A.toInt())
+                setBackgroundResource(R.drawable.btn_toggle)
+                zoomOnFocus()
+                setOnClickListener {
+                    val tables = Settings.tables(this@ConfigActivity).toMutableSet()
+                    if (t in tables) tables -= t else tables += t
+                    if (tables.isEmpty()) {
+                        toast("Il faut garder au moins une table")
+                    } else {
+                        Settings.setTables(this@ConfigActivity, tables)
+                    }
+                    refresh()
+                }
+            }
+            tableButtons[t] = button
+            row.addView(button, LinearLayout.LayoutParams((66 * density).toInt(), (46 * density).toInt()).apply {
+                marginStart = (5 * density).toInt()
+                marginEnd = marginStart
+            })
+        }
     }
 
     private fun refresh() {
@@ -67,6 +108,16 @@ class ConfigActivity : Activity() {
             val name = if (module == Module.DOUBLES) "Les doubles 🧮" else "Les tables ✖️"
             button.text = if (module == current) "✅ $name" else name
         }
+
+        // Le choix des tables n'a de sens que pour le module des tables
+        val tablesVisibility = if (current == Module.MULTIPLICATIONS) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.tables_label).visibility = tablesVisibility
+        findViewById<View>(R.id.tables).visibility = tablesVisibility
+        val tables = Settings.tables(this)
+        tableButtons.forEach { (t, button) -> button.isSelected = t in tables }
+
+        findViewById<TextView>(R.id.title).text =
+            if (setup) "👋 Bienvenue ! Choisis d'abord un code parent" else "⚙️ Réglages des parents"
 
         findViewById<TextView>(R.id.lock_status).text =
             if (Lock.isUnlocked(this)) "Télé : 🔓 débloquée jusqu'à " + DateFormat.format("HH:mm", Lock.unlockedUntil(this))
@@ -80,15 +131,35 @@ class ConfigActivity : Activity() {
         }
     }
 
+    private fun startCodeEntry() {
+        newCode = ""
+        firstEntry = null
+        refresh()
+    }
+
+    /** Retour à l'accueil, sauf s'il n'y a pas encore de code parent. */
+    private fun leave() {
+        if (setup) {
+            toast("🔑 Choisis d'abord un code parent avec les chiffres de la télécommande")
+            startCodeEntry()
+        } else {
+            finish()
+        }
+    }
+
     /** « 02 _ _ » pendant la saisie. */
     private fun slots(typed: String) =
         (typed.map { it.toString() } + List(Settings.CODE_LENGTH - typed.length) { "_" }).joinToString(" ")
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         val typing = newCode
-        if (typing != null && keyCode == KeyEvent.KEYCODE_BACK) {
-            newCode = null // annule le changement de code
-            refresh()
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            if (typing != null && !setup) {
+                newCode = null // annule le changement de code
+                refresh()
+            } else {
+                leave()
+            }
             return true
         }
         val digit = when (keyCode) {
@@ -108,11 +179,13 @@ class ConfigActivity : Activity() {
             if (code == firstEntry) {
                 Settings.setParentCode(this, code)
                 toast("🔑 Nouveau code parent : $code")
+                newCode = null
+                firstEntry = null
             } else {
-                toast("❌ Les deux codes ne sont pas pareils, le code n'a pas changé")
+                toast("❌ Les deux codes ne sont pas pareils, recommence")
+                startCodeEntry()
+                if (!setup) newCode = null
             }
-            newCode = null
-            firstEntry = null
         }
         refresh()
         return true

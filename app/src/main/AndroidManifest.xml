@@ -24,6 +24,7 @@
 
         <activity android:name=".QuizActivity" android:screenOrientation="landscape" />
         <activity android:name=".ResultActivity" android:screenOrientation="landscape" />
+        <activity android:name=".ConfigActivity" android:screenOrientation="landscape" />
 
         <!-- Le gardien : bloque les autres applis tant que la télé est verrouillée -->
         <service

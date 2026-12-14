@@ -8,9 +8,9 @@
     android:padding="24dp">
 
     <TextView
+        android:id="@+id/title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Les doubles 🧮"
         android:textColor="#FFFFFF"
         android:textSize="28sp"
         android:textStyle="bold" />
@@ -64,15 +64,15 @@
     </LinearLayout>
 
     <TextView
+        android:id="@+id/grid_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Ce qui est bien su"
         android:textColor="#FFFFFF"
         android:textSize="18sp"
         android:textStyle="bold" />
 
-    <!-- Une case par double (1+1 … 10+10), colorée selon la réussite -->
+    <!-- Une case par double ou par table, colorée selon la réussite -->
     <LinearLayout android:clipChildren="false" android:clipToPadding="false"
         android:id="@+id/grid"
         android:layout_width="wrap_content"

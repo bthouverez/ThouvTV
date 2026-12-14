@@ -18,7 +18,7 @@ class ResultActivity : Activity() {
         findViewById<TextView>(R.id.stars).text = stars(score, total).ifEmpty { "💪" }
         findViewById<TextView>(R.id.result).text = "$score / $total"
         findViewById<TextView>(R.id.message).text = when {
-            score == total -> "Parfait ! Tu connais tous tes doubles ! 🏆"
+            score == total -> Settings.module(this).doneMessage
             score >= total * 0.8 -> "Très bien joué ! 🎉"
             score >= total * 0.5 -> "Pas mal du tout ! On continue ? 🙂"
             else -> "Ce n'est pas grave, on recommence ! 💪"

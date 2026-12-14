@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.text.format.DateFormat
 import android.view.KeyEvent
 import android.view.View
-import android.widget.Toast
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
@@ -33,19 +32,18 @@ class MainActivity : Activity() {
         watch.zoomOnFocus()
     }
 
-    /** Code parent : taper les 4 chiffres sur la télécommande depuis l'accueil. Rien ne s'affiche. */
+    /** Code parent : taper les 4 chiffres sur la télécommande depuis l'accueil ouvre les réglages. Rien ne s'affiche. */
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         val digit = when (keyCode) {
             in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> keyCode - KeyEvent.KEYCODE_0
             in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 -> keyCode - KeyEvent.KEYCODE_NUMPAD_0
             else -> return super.onKeyDown(keyCode, event)
         }
-        typedCode = (typedCode + digit).takeLast(Lock.PARENT_CODE.length)
-        if (typedCode == Lock.PARENT_CODE) {
+        val code = Settings.parentCode(this)
+        typedCode = (typedCode + digit).takeLast(code.length)
+        if (typedCode == code) {
             typedCode = ""
-            Lock.unlock(this)
-            Toast.makeText(this, "🔓 Télé débloquée pour 1 h (code parent)", Toast.LENGTH_LONG).show()
-            refresh()
+            startActivity(Intent(this, ConfigActivity::class.java))
         }
         return true
     }
@@ -57,7 +55,10 @@ class MainActivity : Activity() {
     }
 
     private fun refresh() {
-        val sessions = store.sessions()
+        val module = Settings.module(this)
+        val sessions = store.sessions().filter { it.module == module }
+        findViewById<TextView>(R.id.title).text = module.title
+        findViewById<TextView>(R.id.grid_title).text = module.gridTitle
 
         val unlocked = Lock.isUnlocked(this)
         findViewById<TextView>(R.id.lock_status).text =
@@ -69,21 +70,22 @@ class MainActivity : Activity() {
             if (sessions.isEmpty()) "Première partie ? Allez, on y va !"
             else "Parties jouées : ${sessions.size}   •   Meilleur score : ${sessions.maxOf { it.score }}/${sessions.first().total}"
 
-        // Grille 1+1 … 10+10
+        // Une case par double (1+1 … 10+10) ou par table (× 0 … × 10)
+        val problems = module.problems()
         val grid = findViewById<LinearLayout>(R.id.grid)
         grid.removeAllViews()
-        for (n in 1..10) {
+        for (g in module.groups) {
             val cell = TextView(this).apply {
-                text = "$n+$n"
+                text = module.groupLabel(g)
                 textSize = 18f
                 gravity = Gravity.CENTER
                 setTextColor(Color.parseColor("#333333"))
                 background = GradientDrawable().apply {
                     cornerRadius = 10f * resources.displayMetrics.density
-                    setColor(masteryColor(n))
+                    setColor(masteryColor(problems.filter { g in it.groups }))
                 }
             }
-            val size = (74 * resources.displayMetrics.density).toInt()
+            val size = ((if (module.groups.size > 10) 66 else 74) * resources.displayMetrics.density).toInt()
             grid.addView(cell, LinearLayout.LayoutParams(size, (size * 0.7).toInt()).apply {
                 marginStart = (5 * resources.displayMetrics.density).toInt()
                 marginEnd = marginStart
@@ -102,9 +104,9 @@ class MainActivity : Activity() {
     }
 
     /** Vert si bien su, orange si moyen, rouge si à revoir, blanc si jamais posé. */
-    private fun masteryColor(n: Int): Int {
-        val ok = store.successes(n)
-        val ko = store.failures(n)
+    private fun masteryColor(problems: List<Problem>): Int {
+        val ok = problems.sumOf { store.successes(it) }
+        val ko = problems.sumOf { store.failures(it) }
         if (ok + ko == 0) return Color.parseColor("#F0F0F0")
         val rate = ok.toFloat() / (ok + ko)
         return when {

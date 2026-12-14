@@ -14,18 +14,19 @@ import android.view.KeyEvent
 import android.widget.TextView
 
 /**
- * Une partie : les 10 doubles (1+1 … 10+10) dans un ordre aléatoire.
+ * Une partie : 10 calculs différents, tirés au hasard dans l'exercice choisi par les parents
+ * (les doubles, ou les tables de multiplication de 0 à 10).
  * La réponse se tape avec les touches chiffres de la télécommande, puis OK pour valider.
  * Flèche gauche (ou touche Suppr) pour effacer un chiffre.
  * Un chrono limite le temps de réponse : s'il arrive à zéro, la réponse compte comme fausse.
  */
 class QuizActivity : Activity() {
     private companion object {
-        const val MAX_DIGITS = 2 // la plus grande réponse est 20
         const val TIME_LIMIT_MS = 15_000L // temps pour répondre à une question
     }
 
-    private val questions = (1..10).shuffled()
+    private val module by lazy { Settings.module(this) }
+    private val questions by lazy { module.pick(10) }
     private var index = 0
     private var score = 0
     private var typed = ""      // chiffres tapés pour la question en cours
@@ -53,13 +54,13 @@ class QuizActivity : Activity() {
     }
 
     private fun showQuestion() {
-        val n = questions[index]
+        val problem = questions[index]
         waiting = false
         typed = ""
         findViewById<TextView>(R.id.progress).text = "Question ${index + 1} / ${questions.size}"
         findViewById<TextView>(R.id.score).text = "⭐ $score"
-        findViewById<TextView>(R.id.question).text = "$n + $n ="
-        Log.d("Quiz", "question $n") // lu par les tests automatiques (adb logcat)
+        findViewById<TextView>(R.id.question).text = "${problem.text} ="
+        Log.d("Quiz", "question ${problem.text} = ${problem.answer}") // lu par les tests automatiques (adb logcat)
         findViewById<TextView>(R.id.feedback).text = ""
         answer.setBackgroundResource(R.drawable.answer_box)
         refreshAnswer()
@@ -117,7 +118,9 @@ class QuizActivity : Activity() {
         }
         when {
             digit != null -> {
-                if (typed.length < MAX_DIGITS && !(typed.isEmpty() && digit == 0)) {
+                // 0 est une vraie réponse (3 × 0), mais « 05 » devient « 5 »
+                if (typed == "0") typed = ""
+                if (typed.length < module.maxDigits) {
                     typed += digit
                     refreshAnswer()
                 }
@@ -142,10 +145,10 @@ class QuizActivity : Activity() {
         waiting = true
         stopTimer()
         totalMs += (SystemClock.uptimeMillis() - questionStart).coerceAtMost(TIME_LIMIT_MS)
-        val n = questions[index]
-        val good = n * 2
+        val problem = questions[index]
+        val good = problem.answer
         val correct = !timedOut && typed.toInt() == good
-        store.recordAnswer(n, correct)
+        store.recordAnswer(problem, correct)
 
         val feedback = findViewById<TextView>(R.id.feedback)
         if (correct) {
@@ -155,7 +158,7 @@ class QuizActivity : Activity() {
             findViewById<TextView>(R.id.score).text = "⭐ $score"
         } else {
             answer.setBackgroundResource(R.drawable.btn_bad)
-            feedback.text = if (timedOut) "⏰ Temps écoulé ! $n + $n = $good" else "Oups ! $n + $n = $good"
+            feedback.text = if (timedOut) "⏰ Temps écoulé ! ${problem.text} = $good" else "Oups ! ${problem.text} = $good"
         }
 
         // On laisse le temps de lire (plus longtemps en cas d'erreur), puis question suivante
@@ -167,7 +170,7 @@ class QuizActivity : Activity() {
         if (index < questions.size) {
             showQuestion()
         } else {
-            store.addSession(Session(System.currentTimeMillis(), score, questions.size, totalMs))
+            store.addSession(Session(System.currentTimeMillis(), score, questions.size, totalMs, module))
             if (score == questions.size) Lock.unlock(this) // 10/10 : la télé est débloquée pendant 1 h
             startActivity(
                 Intent(this, ResultActivity::class.java)

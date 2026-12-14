@@ -5,11 +5,10 @@ import android.content.Intent
 
 /**
  * Le verrou de la télé : bloquée tant qu'il n'y a pas eu de 10/10,
- * puis débloquée pendant 1 h. Le code parent débloque aussi pendant 1 h.
+ * puis débloquée pendant 1 h. Les parents peuvent aussi la débloquer ou la rebloquer dans les réglages.
  */
 object Lock {
     const val UNLOCK_DURATION_MS = 60 * 60 * 1000L
-    const val PARENT_CODE = "0203"
 
     private fun prefs(context: Context) = context.getSharedPreferences("lock", Context.MODE_PRIVATE)
 
@@ -21,6 +20,11 @@ object Lock {
     fun unlock(context: Context) {
         prefs(context).edit().putLong("until", System.currentTimeMillis() + UNLOCK_DURATION_MS).apply()
         GuardianService.instance?.scheduleRelock()
+    }
+
+    /** Rebloque tout de suite (réglages parents). */
+    fun lock(context: Context) {
+        prefs(context).edit().putLong("until", 0L).apply()
     }
 }
 

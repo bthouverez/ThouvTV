@@ -19,15 +19,37 @@ pendant la saisie) ouvre les réglages :
 
 ## Installation
 
-Il faut [Android Studio](https://developer.android.com/studio) (pour le SDK et `adb`) et la TV
-en mode développeur : *Paramètres > Système > À propos*, cliquer 7 fois sur *Build*, puis activer
-le *débogage USB / ADB* dans les options pour les développeurs. Noter l'adresse IP de la TV.
+L'appli toute prête est dans [`apk/Thouv.apk`](apk/Thouv.apk) : pas besoin de la compiler.
+
+1. Mettre la TV en mode développeur : *Paramètres > Système > À propos*, cliquer 7 fois sur *Build*,
+   puis activer le *débogage USB / ADB* dans les options pour les développeurs.
+   Noter l'adresse IP de la TV (*Paramètres > Réseau*).
+2. Sur l'ordinateur, installer les [outils `adb`](https://developer.android.com/tools/releases/platform-tools)
+   (dézipper suffit), puis :
 
 ```powershell
 adb connect <IP-de-la-TV>:5555        # accepter l'autorisation qui s'affiche sur la TV
+adb install -r apk/Thouv.apk
+```
+
+L'appli apparaît dans la liste des applis de la TV sous le nom **Thouv'**.
+
+Sans ordinateur, on peut aussi copier `Thouv.apk` sur une clé USB et l'ouvrir avec un
+gestionnaire de fichiers sur la TV (il faut alors autoriser l'installation d'applis inconnues
+pour ce gestionnaire). Mais `adb` reste nécessaire pour activer le gardien ci-dessous.
+
+### Recompiler (optionnel)
+
+Avec [Android Studio](https://developer.android.com/studio) installé :
+
+```powershell
 ./gradlew.bat assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
+
+Une version compilée sur un autre ordinateur n'a pas la même signature : pour l'installer par-dessus
+celle de `apk/`, il faut d'abord désinstaller l'ancienne (`adb uninstall fr.thouv.hello`),
+ce qui efface les scores et les réglages.
 
 ## Activer le gardien (blocage des autres applis)
 

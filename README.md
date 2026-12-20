@@ -1,7 +1,8 @@
 # ThouvTV
 
-Appli Android TV d'exercices de calcul pour enfants : les doubles (1 + 1 … 10 + 10)
-ou les tables de multiplication (de 0 à 10, au choix). Une partie = 10 calculs différents,
+Appli Android TV d'exercices de calcul pour enfants : les doubles (1 + 1 … 10 + 10),
+les tables de multiplication (de 0 à 10, au choix) ou des petits calculs (additions et
+soustractions de 0 à 25, classiques ou à trous : « … − 7 = 3 »). Une partie = 10 calculs différents,
 15 secondes par calcul, réponse tapée avec les chiffres de la télécommande.
 
 En option, un **gardien** bloque les autres applis de la télé tant que l'enfant n'a pas fait 10/10 ;
@@ -13,7 +14,7 @@ Au premier lancement, l'appli ouvre l'écran des réglages et demande de choisir
 (4 chiffres, tapés deux fois). Ensuite, taper ce code sur l'écran d'accueil (rien ne s'affiche
 pendant la saisie) ouvre les réglages :
 
-- l'exercice proposé (doubles ou tables) et les tables travaillées ;
+- l'exercice proposé (doubles, tables ou petits calculs) et les tables travaillées ;
 - débloquer la télé pendant 1 h, ou la rebloquer tout de suite ;
 - changer le code parent.
 

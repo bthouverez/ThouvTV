@@ -59,8 +59,16 @@ class QuizActivity : Activity() {
         typed = ""
         findViewById<TextView>(R.id.progress).text = "Question ${index + 1} / ${questions.size}"
         findViewById<TextView>(R.id.score).text = "⭐ $score"
-        findViewById<TextView>(R.id.question).text = "${problem.text} ="
-        Log.d("Quiz", "question ${problem.text} = ${problem.answer}") // lu par les tests automatiques (adb logcat)
+        findViewById<TextView>(R.id.question).apply {
+            text = problem.before
+            visibility = if (problem.before.isEmpty()) View.GONE else View.VISIBLE
+        }
+        findViewById<TextView>(R.id.question_after).apply {
+            text = problem.after
+            visibility = if (problem.after.isEmpty()) View.GONE else View.VISIBLE
+        }
+        // lu par les tests automatiques (adb logcat)
+        Log.d("Quiz", "question ${problem.before} ? ${problem.after} => ${problem.answer}")
         findViewById<TextView>(R.id.feedback).text = ""
         answer.setBackgroundResource(R.drawable.answer_box)
         refreshAnswer()
@@ -158,7 +166,7 @@ class QuizActivity : Activity() {
             findViewById<TextView>(R.id.score).text = "⭐ $score"
         } else {
             answer.setBackgroundResource(R.drawable.btn_bad)
-            feedback.text = if (timedOut) "⏰ Temps écoulé ! ${problem.text} = $good" else "Oups ! ${problem.text} = $good"
+            feedback.text = if (timedOut) "⏰ Temps écoulé ! ${problem.solution}" else "Oups ! ${problem.solution}"
         }
 
         // On laisse le temps de lire (plus longtemps en cas d'erreur), puis question suivante

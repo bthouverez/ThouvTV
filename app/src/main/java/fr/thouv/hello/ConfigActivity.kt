@@ -23,6 +23,7 @@ class ConfigActivity : Activity() {
         mapOf(
             Module.DOUBLES to findViewById<Button>(R.id.module_doubles),
             Module.MULTIPLICATIONS to findViewById<Button>(R.id.module_multiplications),
+            Module.CALCULS to findViewById<Button>(R.id.module_calculs),
         )
     }
     private val tableButtons = mutableMapOf<Int, Button>()
@@ -105,8 +106,7 @@ class ConfigActivity : Activity() {
     private fun refresh() {
         val current = Settings.module(this)
         moduleButtons.forEach { (module, button) ->
-            val name = if (module == Module.DOUBLES) "Les doubles 🧮" else "Les tables ✖️"
-            button.text = if (module == current) "✅ $name" else name
+            button.text = if (module == current) "✅ ${module.shortName}" else module.shortName
         }
 
         // Le choix des tables n'a de sens que pour le module des tables

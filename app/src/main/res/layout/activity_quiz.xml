@@ -29,7 +29,8 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- « 6 + 6 = » suivi de la case où s'affichent les chiffres tapés -->
+    <!-- « 6 + 6 = » suivi de la case où s'affichent les chiffres tapés.
+         Pour un calcul à trous, la case peut être au début ou au milieu : « [?] − 7 = 3 », « 12 − [?] = 5 » -->
     <LinearLayout android:clipChildren="false" android:clipToPadding="false"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -55,6 +56,16 @@
             android:textColor="#4A2A7A"
             android:textSize="80sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/question_after"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:textColor="#FFFFFF"
+            android:textSize="96sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Chrono : une barre qui se vide, et les secondes restantes -->

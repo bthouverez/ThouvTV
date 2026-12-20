@@ -65,7 +65,7 @@ enum class Module(
     },
 
     /**
-     * Additions et soustractions où tous les nombres (et le résultat) vont de 0 à 25.
+     * Additions et soustractions où tous les nombres (et le résultat) vont de 0 à 20.
      * Plus de la moitié sont « à trous » : il faut trouver un des deux nombres de départ.
      * Cases de la grille : 0 = additions, 1 = soustractions, 2 = additions à trous, 3 = soustractions à trous.
      */
@@ -73,7 +73,7 @@ enum class Module(
         "calculs", "Les calculs ➕➖", "Les petits calculs ➕➖", "Parfait ! Tous tes calculs sont justes ! 🏆",
         "Ce qui est bien su", 2,
     ) {
-        private val max = 25
+        private val max = 20
 
         override fun groupLabel(g: Int) = listOf("3 + 4", "9 − 4", "… + 4", "… − 4")[g]
         override fun groups(context: Context) = listOf(0, 1, 2, 3)

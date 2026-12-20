@@ -2,7 +2,7 @@
 
 Appli Android TV d'exercices de calcul pour enfants : les doubles (1 + 1 … 10 + 10),
 les tables de multiplication (de 0 à 10, au choix) ou des petits calculs (additions et
-soustractions de 0 à 25, classiques ou à trous : « … − 7 = 3 »). Une partie = 10 calculs différents,
+soustractions de 0 à 20, classiques ou à trous : « … − 7 = 3 »). Une partie = 10 calculs différents,
 15 secondes par calcul, réponse tapée avec les chiffres de la télécommande.
 
 En option, un **gardien** bloque les autres applis de la télé tant que l'enfant n'a pas fait 10/10 ;

@@ -66,7 +66,7 @@ enum class Module(
 
     /**
      * Additions et soustractions où tous les nombres (et le résultat) vont de 0 à 25.
-     * Une fois sur deux, le calcul est « à trous » : il faut trouver un des deux nombres de départ.
+     * Plus de la moitié sont « à trous » : il faut trouver un des deux nombres de départ.
      * Cases de la grille : 0 = additions, 1 = soustractions, 2 = additions à trous, 3 = soustractions à trous.
      */
     CALCULS(
@@ -85,9 +85,21 @@ enum class Module(
 
         override fun problems() = equations().flatMap { e -> Hole.entries.map { e.problem(it) } }
 
-        /** 10 opérations différentes ; pour chacune, une chance sur deux d'être à trous. */
-        override fun pick(context: Context, count: Int) = equations().shuffled().take(count).map { e ->
-            e.problem(if (Math.random() < 0.5) Hole.RESULT else listOf(Hole.FIRST, Hole.SECOND).random())
+        /**
+         * 10 opérations différentes, avec à chaque partie le même dosage (puis mélangé) :
+         * 4 classiques « 3 + 4 = … », 4 avec la case au milieu « 1 + … = 7 », 2 avec la case au début « … − 7 = 3 ».
+         */
+        override fun pick(context: Context, count: Int): List<Problem> {
+            val middle = count * 4 / 10
+            val first = count * 2 / 10
+            val holes = List(count) {
+                when {
+                    it < middle -> Hole.SECOND
+                    it < middle + first -> Hole.FIRST
+                    else -> Hole.RESULT
+                }
+            }
+            return equations().shuffled().take(count).zip(holes) { e, hole -> e.problem(hole) }.shuffled()
         }
     };
 

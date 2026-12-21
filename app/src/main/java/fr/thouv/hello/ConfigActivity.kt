@@ -13,7 +13,8 @@ import android.widget.Toast
 
 /**
  * Réglages des parents (ouverts en tapant le code parent sur l'accueil) :
- * choisir l'exercice et les tables, débloquer ou rebloquer la télé, changer le code parent.
+ * choisir l'exercice et les tables, le temps par question et le score qui débloque la télé
+ * (réglés pour chaque exercice), débloquer ou rebloquer la télé, changer le code parent.
  *
  * Au premier lancement (pas encore de code parent), l'écran s'ouvre tout seul
  * et on ne peut pas en sortir avant d'avoir choisi un code.
@@ -47,6 +48,14 @@ class ConfigActivity : Activity() {
             }
         }
         buildTableButtons()
+        stepper(R.id.seconds_less, R.id.seconds_more) { step ->
+            val module = Settings.module(this)
+            Settings.setSeconds(this, module, Settings.seconds(this, module) + step * Settings.SECONDS_STEP)
+        }
+        stepper(R.id.score_less, R.id.score_more) { step ->
+            val module = Settings.module(this)
+            Settings.setMinScore(this, module, Settings.minScore(this, module) + step)
+        }
         findViewById<Button>(R.id.unlock).apply {
             zoomOnFocus()
             setOnClickListener { Lock.unlock(this@ConfigActivity); refresh() }
@@ -103,6 +112,16 @@ class ConfigActivity : Activity() {
         }
     }
 
+    /** Boutons − et + : [change] reçoit -1 ou +1. */
+    private fun stepper(less: Int, more: Int, change: (Int) -> Unit) {
+        mapOf(less to -1, more to 1).forEach { (id, step) ->
+            findViewById<Button>(id).apply {
+                zoomOnFocus()
+                setOnClickListener { change(step); refresh() }
+            }
+        }
+    }
+
     private fun refresh() {
         val current = Settings.module(this)
         moduleButtons.forEach { (module, button) ->
@@ -116,12 +135,16 @@ class ConfigActivity : Activity() {
         val tables = Settings.tables(this)
         tableButtons.forEach { (t, button) -> button.isSelected = t in tables }
 
+        findViewById<TextView>(R.id.seconds).text = "${Settings.seconds(this, current)} s"
+        val minScore = Settings.minScore(this, current)
+        findViewById<TextView>(R.id.min_score).text = "$minScore/${Settings.QUESTIONS}"
+
         findViewById<TextView>(R.id.title).text =
             if (setup) "👋 Bienvenue ! Choisis d'abord un code parent" else "⚙️ Réglages des parents"
 
         findViewById<TextView>(R.id.lock_status).text =
             if (Lock.isUnlocked(this)) "Télé : 🔓 débloquée jusqu'à " + DateFormat.format("HH:mm", Lock.unlockedUntil(this))
-            else "Télé : 🔒 bloquée (il faut 10/10)"
+            else "Télé : 🔒 bloquée (il faut $minScore/${Settings.QUESTIONS})"
 
         val typing = newCode
         findViewById<TextView>(R.id.code_status).text = when {

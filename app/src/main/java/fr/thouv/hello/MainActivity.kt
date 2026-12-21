@@ -68,7 +68,7 @@ class MainActivity : Activity() {
         val unlocked = Lock.isUnlocked(this)
         findViewById<TextView>(R.id.lock_status).text =
             if (unlocked) "🔓 Télé débloquée jusqu'à " + DateFormat.format("HH:mm", Lock.unlockedUntil(this))
-            else "🔒 Fais 10/10 pour débloquer la télé !"
+            else "🔒 Fais ${Settings.minScore(this, module)}/${Settings.QUESTIONS} pour débloquer la télé !"
         findViewById<Button>(R.id.watch).visibility = if (unlocked) View.VISIBLE else View.GONE
 
         findViewById<TextView>(R.id.summary).text =

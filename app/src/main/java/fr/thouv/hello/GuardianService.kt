@@ -13,7 +13,7 @@ import android.view.accessibility.AccessibilityEvent
 
 /**
  * Le gardien : un service d'accessibilité qui voit quelle appli est à l'écran.
- * Tant que la télé est verrouillée (pas de 10/10 depuis 1 h), toute autre appli
+ * Tant que la télé est verrouillée (pas de partie réussie depuis 1 h), toute autre appli
  * est remplacée par le jeu. Il démarre tout seul avec la TV.
  *
  * Activation (depuis le PC) :

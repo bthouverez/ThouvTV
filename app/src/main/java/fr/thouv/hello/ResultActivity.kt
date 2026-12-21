@@ -14,6 +14,8 @@ class ResultActivity : Activity() {
 
         val score = intent.getIntExtra("score", 0)
         val total = intent.getIntExtra("total", 10)
+        val unlocked = intent.getBooleanExtra("unlocked", false)
+        val minScore = intent.getIntExtra("min_score", total)
 
         findViewById<TextView>(R.id.stars).text = stars(score, total).ifEmpty { "💪" }
         findViewById<TextView>(R.id.result).text = "$score / $total"
@@ -23,7 +25,7 @@ class ResultActivity : Activity() {
             score >= total * 0.5 -> "Pas mal du tout ! On continue ? 🙂"
             else -> "Ce n'est pas grave, on recommence ! 💪"
         } + "\n⏱ Temps total : " + formatDuration(intent.getLongExtra("duration", 0)) +
-            if (score == total) "\n🔓 Télé débloquée pendant 1 h !" else "\n🔒 Il faut 10/10 pour débloquer la télé"
+            if (unlocked) "\n🔓 Télé débloquée pendant 1 h !" else "\n🔒 Il faut $minScore/$total pour débloquer la télé"
 
         val again = findViewById<Button>(R.id.again)
         val home = findViewById<Button>(R.id.home)
@@ -33,7 +35,7 @@ class ResultActivity : Activity() {
             startActivity(Intent(this, QuizActivity::class.java))
             finish()
         }
-        if (score == total) {
+        if (unlocked) {
             // Réussi : le deuxième bouton mène directement aux dessins animés
             home.text = "Regarder la télé 📺"
             home.setOnClickListener { openTvHome(); finish() }
@@ -41,6 +43,6 @@ class ResultActivity : Activity() {
         } else {
             home.setOnClickListener { finish() }
         }
-        if (score != total) again.requestFocus()
+        if (!unlocked) again.requestFocus()
     }
 }

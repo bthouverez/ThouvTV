@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.Intent
 
 /**
- * Le verrou de la télé : bloquée tant qu'il n'y a pas eu de 10/10,
+ * Le verrou de la télé : bloquée tant que le score demandé par les parents (10/10 par défaut) n'est pas atteint,
  * puis débloquée pendant 1 h. Les parents peuvent aussi la débloquer ou la rebloquer dans les réglages.
  */
 object Lock {

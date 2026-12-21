@@ -3,9 +3,10 @@
 Appli Android TV d'exercices de calcul pour enfants : les doubles (1 + 1 … 10 + 10),
 les tables de multiplication (de 0 à 10, au choix) ou des petits calculs (additions et
 soustractions de 0 à 20, classiques ou à trous : « … − 7 = 3 »). Une partie = 10 calculs différents,
-15 secondes par calcul, réponse tapée avec les chiffres de la télécommande.
+15 secondes par calcul (réglable), réponse tapée avec les chiffres de la télécommande.
 
-En option, un **gardien** bloque les autres applis de la télé tant que l'enfant n'a pas fait 10/10 ;
+En option, un **gardien** bloque les autres applis de la télé tant que l'enfant n'a pas atteint le score demandé
+(10/10 par défaut, réglable) ;
 la télé reste ensuite débloquée pendant 1 h.
 
 ## Premier lancement
@@ -15,6 +16,7 @@ Au premier lancement, l'appli ouvre l'écran des réglages et demande de choisir
 pendant la saisie) ouvre les réglages :
 
 - l'exercice proposé (doubles, tables ou petits calculs) et les tables travaillées ;
+- pour chaque exercice, le temps par question (5 à 60 s) et le score qui débloque la télé (1 à 10 sur 10) ;
 - débloquer la télé pendant 1 h, ou la rebloquer tout de suite ;
 - changer le code parent.
 

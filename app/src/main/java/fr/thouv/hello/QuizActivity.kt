@@ -21,12 +21,10 @@ import android.widget.TextView
  * Un chrono limite le temps de réponse : s'il arrive à zéro, la réponse compte comme fausse.
  */
 class QuizActivity : Activity() {
-    private companion object {
-        const val TIME_LIMIT_MS = 15_000L // temps pour répondre à une question
-    }
-
     private val module by lazy { Settings.module(this) }
-    private val questions by lazy { module.pick(this, 10) }
+    private val questions by lazy { module.pick(this, Settings.QUESTIONS) }
+    private val timeLimitMs by lazy { Settings.seconds(this, module) * 1000L } // réglé par les parents
+    private val minScore by lazy { Settings.minScore(this, module) }
     private var index = 0
     private var score = 0
     private var typed = ""      // chiffres tapés pour la question en cours
@@ -92,7 +90,7 @@ class QuizActivity : Activity() {
 
     private fun startTimer() {
         questionStart = SystemClock.uptimeMillis()
-        deadline = questionStart + TIME_LIMIT_MS
+        deadline = questionStart + timeLimitMs
         handler.removeCallbacks(tick)
         handler.post(tick)
     }
@@ -101,7 +99,7 @@ class QuizActivity : Activity() {
 
     /** Barre verte, puis orange sous 5 s, puis rouge sous 3 s. */
     private fun drawTimer(leftMs: Long) {
-        val ratio = leftMs.toFloat() / TIME_LIMIT_MS
+        val ratio = leftMs.toFloat() / timeLimitMs
         timerBar.scaleX = ratio
         val color = when {
             leftMs <= 3_000 -> "#E74C3C"
@@ -152,7 +150,7 @@ class QuizActivity : Activity() {
         if (waiting) return
         waiting = true
         stopTimer()
-        totalMs += (SystemClock.uptimeMillis() - questionStart).coerceAtMost(TIME_LIMIT_MS)
+        totalMs += (SystemClock.uptimeMillis() - questionStart).coerceAtMost(timeLimitMs)
         val problem = questions[index]
         val good = problem.answer
         val correct = !timedOut && typed.toInt() == good
@@ -179,12 +177,15 @@ class QuizActivity : Activity() {
             showQuestion()
         } else {
             store.addSession(Session(System.currentTimeMillis(), score, questions.size, totalMs, module))
-            if (score == questions.size) Lock.unlock(this) // 10/10 : la télé est débloquée pendant 1 h
+            val unlocked = score >= minScore
+            if (unlocked) Lock.unlock(this) // score atteint : la télé est débloquée pendant 1 h
             startActivity(
                 Intent(this, ResultActivity::class.java)
                     .putExtra("score", score)
                     .putExtra("total", questions.size)
                     .putExtra("duration", totalMs)
+                    .putExtra("unlocked", unlocked)
+                    .putExtra("min_score", minScore)
             )
             finish()
         }

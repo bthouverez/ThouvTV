@@ -17,8 +17,16 @@ object Lock {
 
     fun isUnlocked(context: Context) = System.currentTimeMillis() < unlockedUntil(context)
 
-    fun unlock(context: Context) {
-        prefs(context).edit().putLong("until", System.currentTimeMillis() + UNLOCK_DURATION_MS).apply()
+    /** Partie réussie : débloquée pendant 1 h, sans raccourcir un déblocage plus long donné par les parents. */
+    fun unlock(context: Context) =
+        setUntil(context, maxOf(unlockedUntil(context), System.currentTimeMillis() + UNLOCK_DURATION_MS))
+
+    /** Bouton des parents : ajoute 1 h au temps restant (3 appuis = 3 h). */
+    fun addHour(context: Context) =
+        setUntil(context, maxOf(unlockedUntil(context), System.currentTimeMillis()) + UNLOCK_DURATION_MS)
+
+    private fun setUntil(context: Context, until: Long) {
+        prefs(context).edit().putLong("until", until).apply()
         GuardianService.instance?.scheduleRelock()
     }
 

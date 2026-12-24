@@ -2,6 +2,9 @@ package fr.thouv.hello
 
 import android.app.Activity
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.KeyEvent
@@ -16,10 +19,21 @@ import android.widget.Toast
  * choisir l'exercice et les tables, le temps par question et le score qui débloque la télé
  * (réglés pour chaque exercice), débloquer ou rebloquer la télé, changer le code parent.
  *
+ * Sans activité pendant 5 min, on revient à l'accueil, pour que l'enfant ne tombe pas sur les réglages.
+ *
  * Au premier lancement (pas encore de code parent), l'écran s'ouvre tout seul
  * et on ne peut pas en sortir avant d'avoir choisi un code.
  */
 class ConfigActivity : Activity() {
+    private companion object {
+        const val IDLE_LIMIT_MS = 5 * 60 * 1000L
+    }
+
+    // Retour automatique à l'accueil. elapsedRealtime compte aussi le temps de veille de la télé.
+    private val handler = Handler(Looper.getMainLooper())
+    private var lastActivity = SystemClock.elapsedRealtime()
+    private val idleCheck = Runnable { checkIdle() }
+
     private val moduleButtons by lazy {
         mapOf(
             Module.DOUBLES to findViewById<Button>(R.id.module_doubles),
@@ -58,7 +72,7 @@ class ConfigActivity : Activity() {
         }
         findViewById<Button>(R.id.unlock).apply {
             zoomOnFocus()
-            setOnClickListener { Lock.unlock(this@ConfigActivity); refresh() }
+            setOnClickListener { Lock.addHour(this@ConfigActivity); refresh() }
         }
         findViewById<Button>(R.id.lock).apply {
             zoomOnFocus()
@@ -77,6 +91,33 @@ class ConfigActivity : Activity() {
         refresh()
         if (setup) findViewById<Button>(R.id.change_code).requestFocus()
         else moduleButtons.getValue(Settings.module(this)).requestFocus()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        checkIdle()
+    }
+
+    override fun onPause() {
+        handler.removeCallbacks(idleCheck)
+        super.onPause()
+    }
+
+    /** Appelé par Android à chaque touche de la télécommande. */
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        lastActivity = SystemClock.elapsedRealtime()
+    }
+
+    /** Ferme les réglages après 5 min sans activité (sauf au premier lancement, où il faut un code). */
+    private fun checkIdle() {
+        handler.removeCallbacks(idleCheck)
+        val left = lastActivity + IDLE_LIMIT_MS - SystemClock.elapsedRealtime()
+        when {
+            left > 0 -> handler.postDelayed(idleCheck, left)
+            setup -> handler.postDelayed(idleCheck, IDLE_LIMIT_MS)
+            else -> finish()
+        }
     }
 
     /** Une case par table (× 0 … × 10) : OK coche ou décoche. Il en reste toujours au moins une. */

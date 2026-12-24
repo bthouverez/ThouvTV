@@ -17,8 +17,10 @@ pendant la saisie) ouvre les réglages :
 
 - l'exercice proposé (doubles, tables ou petits calculs) et les tables travaillées ;
 - pour chaque exercice, le temps par question (5 à 60 s) et le score qui débloque la télé (1 à 10 sur 10) ;
-- débloquer la télé pendant 1 h, ou la rebloquer tout de suite ;
+- débloquer la télé (chaque appui ajoute 1 h), ou la rebloquer tout de suite ;
 - changer le code parent.
+
+Après 5 min sans activité, les réglages se referment et l'appli revient à l'accueil.
 
 ## Installation
 

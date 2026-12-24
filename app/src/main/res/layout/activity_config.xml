@@ -182,7 +182,7 @@
             android:layout_width="300dp"
             android:layout_height="58dp"
             android:background="@drawable/btn_answer"
-            android:text="Débloquer 1 h 🔓"
+            android:text="Débloquer + 1 h 🔓"
             android:textAllCaps="false"
             android:textColor="#4A2A7A"
             android:textSize="22sp"

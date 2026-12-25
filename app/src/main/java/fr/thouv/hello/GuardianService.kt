@@ -43,18 +43,28 @@ class GuardianService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private var lastApp: String? = null // dernière vraie appli affichée (hors fenêtres système)
 
-    private val relock = Runnable { enforce(lastApp) }
+    private val relock = Runnable {
+        signalState()
+        enforce(lastApp)
+    }
 
     private val screenOn = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = enforce(lastApp)
+        override fun onReceive(context: Context, intent: Intent) {
+            signalState()
+            enforce(lastApp)
+        }
     }
 
     override fun onServiceConnected() {
         instance = this
         registerReceiver(screenOn, IntentFilter(Intent.ACTION_SCREEN_ON))
         scheduleRelock()
+        signalState()
         enforce(null) // au démarrage de la TV : on ouvre le jeu si c'est verrouillé
     }
+
+    /** La lampe témoin de la maison suit l'état du verrou. */
+    private fun signalState() = Maison.signal(if (Lock.isUnlocked(this)) "debloquee" else "bloquee")
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return

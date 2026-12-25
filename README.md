@@ -77,6 +77,22 @@ Puis relancer les deux commandes `settings put` ci-dessus.
 Pour désactiver le gardien : `adb shell settings put secure enabled_accessibility_services ""`,
 ou désinstaller l'appli (le gardien part avec elle).
 
+## Lampe témoin Home Assistant (optionnel)
+
+L'appli peut prévenir un webhook Home Assistant de l'état de la télé : `POST <adresse>?etat=…` avec
+`bloquee`, `debloquee` ou `gagne` (série réussie). Les couleurs se règlent dans Home Assistant.
+L'adresse se met dans `local.properties` (jamais commité), puis on recompile :
+
+```properties
+maison.webhook=http://<IP>:8123/api/webhook/<identifiant>
+```
+
+L'APK de `apk/` est compilé sans adresse (aucun appel réseau) :
+
+```powershell
+./gradlew.bat assembleDebug -PsansMaison
+```
+
 ## Projet
 
 Kotlin, sans dépendance AndroidX ; minSdk 26, targetSdk 35. Les icônes sont générées depuis

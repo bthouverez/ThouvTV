@@ -18,12 +18,16 @@ object Lock {
     fun isUnlocked(context: Context) = System.currentTimeMillis() < unlockedUntil(context)
 
     /** Partie réussie : débloquée pendant 1 h, sans raccourcir un déblocage plus long donné par les parents. */
-    fun unlock(context: Context) =
+    fun unlock(context: Context) {
         setUntil(context, maxOf(unlockedUntil(context), System.currentTimeMillis() + UNLOCK_DURATION_MS))
+        Maison.signal("gagne")
+    }
 
     /** Bouton des parents : ajoute 1 h au temps restant (3 appuis = 3 h). */
-    fun addHour(context: Context) =
+    fun addHour(context: Context) {
         setUntil(context, maxOf(unlockedUntil(context), System.currentTimeMillis()) + UNLOCK_DURATION_MS)
+        Maison.signal("debloquee")
+    }
 
     private fun setUntil(context: Context, until: Long) {
         prefs(context).edit().putLong("until", until).apply()
@@ -33,6 +37,7 @@ object Lock {
     /** Rebloque tout de suite (réglages parents). */
     fun lock(context: Context) {
         prefs(context).edit().putLong("until", 0L).apply()
+        Maison.signal("bloquee")
     }
 }
 
